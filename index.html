@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 影像美學廣告｜期末作品</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#faf8f3;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}main{width:min(92vw,1120px);padding:24px 0}small{font:12px monospace;letter-spacing:.16em;color:#efb386}h1{font-size:clamp(23px,4vw,38px);margin:6px 0 20px}video{display:block;width:100%;height: min(68svh,52vw);background:black;border-radius:8px}footer{display:flex;justify-content:space-between;font-size:14px;margin-top:14px;color:#ccc}a,button{color:#efb386}button{font:inherit;background:none;border:0;cursor:pointer}progress{width:100%;accent-color:#efb386}@media(max-width:650px){video{height:58svh}}
+</style>
+<main><small>FINAL PROJECT</small><h1>AI 影像美學廣告</h1>
+<video controls playsinline aria-label="AI 影像美學廣告"></video>
+<progress max="60414829" value="0"></progress>
+<footer><span role="status">影片載入中…</span><a hidden download="AI影像美學廣告.mp4">下載影片（MP4）</a><button hidden onclick="location.reload()">重新載入</button></footer></main>
+<script>
+const find=s=>document.querySelector(s), p=find('progress'), msg=find('span'),v=find('video'),a=find('a');
+async function get(i){
+ const res=await fetch('ad'+i+'.bin');
+ if(!res.ok)throw Error();
+ const reader=res.body.getReader(),data=[];
+ while(true){
+ const {done,value}=await reader.read();
+ if(done)break;
+ data.push(value);p.value+=value.length;
+ msg.textContent='影片載入中 '+Math.floor(p.value/p.max*100)+'%';
+ }
+ return new Blob(data)
+}
+(async()=>{
+ try{
+ const file=new Blob(await Promise.all([1,2,3].map(get)),{type:'video/mp4'});
+ if(file.size!==p.max)throw Error();
+ p.hidden=true;a.hidden=false;
+ v.onerror=()=>msg.textContent='請下載影片觀看';
+ v.src=a.href=URL.createObjectURL(file);
+ msg.textContent='期末作品';
+ }catch{msg.textContent='載入失敗，請再試一次';find('button').hidden=false}
+})();
+</script></html>
